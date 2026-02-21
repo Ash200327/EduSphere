@@ -10,4 +10,6 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface ResearchProjectRepository extends JpaRepository<ResearchProject, UUID> {
 
     long countByStatus(EntityStatus status);
+
+    long countByStatusAndUniversityId(EntityStatus status, String universityId);
 }

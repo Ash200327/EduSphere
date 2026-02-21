@@ -7,4 +7,6 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
 @RepositoryRestResource
 public interface CourseRepository extends JpaRepository<Course, UUID> {
+
+    long countByUniversityId(String universityId);
 }

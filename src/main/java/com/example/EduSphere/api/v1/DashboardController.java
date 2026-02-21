@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -20,10 +21,10 @@ public class DashboardController {
     }
 
     @GetMapping("/overview")
-    public ResponseEntity<Map<String, Object>> overview() {
+    public ResponseEntity<Map<String, Object>> overview(@RequestParam(required = false) String universityId) {
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("timestamp", Instant.now().toString());
-        response.put("metrics", reportingService.kpis());
+        response.put("metrics", reportingService.kpis(universityId));
         return ResponseEntity.ok(response);
     }
 }

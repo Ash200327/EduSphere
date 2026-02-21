@@ -28,6 +28,9 @@ public abstract class BaseEntity {
     @Column(nullable = false)
     private EntityStatus status = EntityStatus.ACTIVE;
 
+    @Column(nullable = false)
+    private String universityId = "UNIV-001";
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -37,6 +40,9 @@ public abstract class BaseEntity {
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
+        if (universityId == null || universityId.isBlank()) {
+            universityId = "UNIV-001";
+        }
         createdAt = now;
         updatedAt = now;
     }

@@ -1,0 +1,24 @@
+package com.example.EduSphere.config;
+
+import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@EnableCaching
+public class CacheConfig {
+
+    @Bean
+    public CacheManager cacheManager() {
+        CaffeineCacheManager manager = new CaffeineCacheManager("kpis", "complianceSummary");
+        manager.setCaffeine(Caffeine.newBuilder()
+            .recordStats()
+            .maximumSize(1_000)
+            .expireAfterWrite(Duration.ofSeconds(30)));
+        return manager;
+    }
+}

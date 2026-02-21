@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,21 +49,44 @@ public class ReportingService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> kpis() {
-        long totalGrades = gradeRepository.count();
-        long passedGrades = gradeRepository.countByScoreGreaterThanEqual(PASS_SCORE);
+        return kpis(null);
+    }
 
-        long totalCompliance = complianceRecordRepository.count();
-        long compliantRecords = complianceRecordRepository.countByResultIgnoreCase("COMPLIANT")
-            + complianceRecordRepository.countByResultIgnoreCase("PASS");
+    @Transactional(readOnly = true)
+    @Cacheable(value = "kpis", key = "#universityId == null ? 'GLOBAL' : #universityId")
+    public Map<String, Object> kpis(String universityId) {
+        boolean scoped = universityId != null && !universityId.isBlank();
 
-        long totalThesis = thesisRepository.count();
-        long completedThesis = thesisRepository.countByStatus(EntityStatus.COMPLETED);
+        long totalGrades = scoped ? gradeRepository.countByUniversityId(universityId) : gradeRepository.count();
+        long passedGrades = scoped
+            ? gradeRepository.countByScoreGreaterThanEqualAndUniversityId(PASS_SCORE, universityId)
+            : gradeRepository.countByScoreGreaterThanEqual(PASS_SCORE);
+
+        long totalCompliance = scoped
+            ? complianceRecordRepository.countByUniversityId(universityId)
+            : complianceRecordRepository.count();
+        long compliantRecords = scoped
+            ? complianceRecordRepository.countByResultIgnoreCaseAndUniversityId("COMPLIANT", universityId)
+                + complianceRecordRepository.countByResultIgnoreCaseAndUniversityId("PASS", universityId)
+            : complianceRecordRepository.countByResultIgnoreCase("COMPLIANT")
+                + complianceRecordRepository.countByResultIgnoreCase("PASS");
+
+        long totalThesis = scoped ? thesisRepository.countByUniversityId(universityId) : thesisRepository.count();
+        long completedThesis = scoped
+            ? thesisRepository.countByStatusAndUniversityId(EntityStatus.COMPLETED, universityId)
+            : thesisRepository.countByStatus(EntityStatus.COMPLETED);
 
         Map<String, Object> metrics = new LinkedHashMap<>();
-        metrics.put("students", studentRepository.count());
-        metrics.put("courses", courseRepository.count());
-        metrics.put("exams", examRepository.count());
-        metrics.put("activeResearchProjects", researchProjectRepository.countByStatus(EntityStatus.ACTIVE));
+        metrics.put("scope", scoped ? universityId : "GLOBAL");
+        metrics.put("students", scoped ? studentRepository.countByUniversityId(universityId) : studentRepository.count());
+        metrics.put("courses", scoped ? courseRepository.countByUniversityId(universityId) : courseRepository.count());
+        metrics.put("exams", scoped ? examRepository.countByUniversityId(universityId) : examRepository.count());
+        metrics.put(
+            "activeResearchProjects",
+            scoped
+                ? researchProjectRepository.countByStatusAndUniversityId(EntityStatus.ACTIVE, universityId)
+                : researchProjectRepository.countByStatus(EntityStatus.ACTIVE)
+        );
         metrics.put("examPassPercentage", percentage(passedGrades, totalGrades));
         metrics.put("complianceAdherencePercentage", percentage(compliantRecords, totalCompliance));
         metrics.put("graduationRatePercentage", percentage(completedThesis, totalThesis));

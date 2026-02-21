@@ -2,7 +2,6 @@ package com.example.EduSphere.domain.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -20,7 +19,6 @@ public class Curriculum extends BaseEntity {
     @Column(nullable = false, length = 1000)
     private String description;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String modulesJson;
 }

@@ -10,6 +10,7 @@ public record RegisterRequest(
     @Email @NotBlank String email,
     @NotBlank String phone,
     @NotBlank @Size(min = 8, max = 100) String password,
-    UserRole role
+    UserRole role,
+    String universityId
 ) {
 }

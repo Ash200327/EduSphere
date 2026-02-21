@@ -1,5 +1,9 @@
 server:
   port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain,text/css,application/javascript
+    min-response-size: 1024
 
 spring:
   application:
@@ -10,6 +14,10 @@ spring:
     username: edusphere_user
     password: your_password
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 40
+      minimum-idle: 10
+      connection-timeout: 30000
 
   jpa:
     hibernate:
@@ -37,6 +45,10 @@ spring:
   data:
     rest:
       base-path: /api/v1
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 100
 
   flyway:
     enabled: true
@@ -53,6 +65,8 @@ jwt:
 # Swagger / OpenAPI
 # ===============================
 springdoc:
+  enable-data-rest: false
+  enable-hateoas: false
   api-docs:
     path: /api-docs
   swagger-ui:
@@ -71,7 +85,7 @@ logging:
     com.example.EduSphere: DEBUG
 
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%X{correlationId}] - %msg%n"
 
 # ===============================
 # Pagination Defaults
@@ -82,6 +96,14 @@ app:
     max-page-size: 50
   api:
     version: v1
+  notification:
+    email-from: no-reply@edusphere.local
+  bootstrap-admin:
+    email:
+    password:
+    name: Platform Admin
+    phone: +10000000000
+    university-id: UNIV-001
 
 # ===============================
 # Actuator (Optional)
@@ -93,4 +115,11 @@ management:
         include: health,info,metrics
   endpoint:
     health:
+      probes:
+        enabled: true
       show-details: always
+      group:
+        readiness:
+          include: readinessState,db
+        liveness:
+          include: livenessState

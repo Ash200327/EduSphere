@@ -13,5 +13,9 @@ public interface GradeRepository extends JpaRepository<Grade, UUID> {
 
     long countByScoreLessThan(Double passScore);
 
+    long countByScoreGreaterThanEqualAndUniversityId(Double passScore, String universityId);
+
     List<Grade> findByStudentId(UUID studentId);
+
+    long countByUniversityId(String universityId);
 }

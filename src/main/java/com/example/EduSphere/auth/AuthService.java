@@ -43,12 +43,18 @@ public class AuthService {
         appUserRepository.findByEmailIgnoreCase(request.email()).ifPresent(existing -> {
             throw new BadRequestException("Email is already registered");
         });
+        if (request.role() != null && request.role() != UserRole.STUDENT) {
+            throw new BadRequestException("Self-registration only supports STUDENT role");
+        }
 
         AppUser user = new AppUser();
         user.setName(request.name());
         user.setEmail(request.email().toLowerCase());
         user.setPhone(request.phone());
-        user.setRole(request.role() == null ? UserRole.STUDENT : request.role());
+        user.setRole(UserRole.STUDENT);
+        if (request.universityId() != null && !request.universityId().isBlank()) {
+            user.setUniversityId(request.universityId());
+        }
         user.setPasswordHash(passwordEncoder.encode(request.password()));
 
         AppUser saved = appUserRepository.save(user);

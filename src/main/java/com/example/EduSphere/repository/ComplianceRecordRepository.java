@@ -9,4 +9,8 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface ComplianceRecordRepository extends JpaRepository<ComplianceRecord, UUID> {
 
     long countByResultIgnoreCase(String result);
+
+    long countByUniversityId(String universityId);
+
+    long countByResultIgnoreCaseAndUniversityId(String result, String universityId);
 }

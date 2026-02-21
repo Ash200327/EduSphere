@@ -10,4 +10,6 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 public interface ComplianceAuditRepository extends JpaRepository<ComplianceAudit, UUID> {
 
     List<ComplianceAudit> findTop10ByOrderByCreatedAtDesc();
+
+    List<ComplianceAudit> findTop10ByUniversityIdOrderByCreatedAtDesc(String universityId);
 }

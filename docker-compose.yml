@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: edusphere
+      POSTGRES_USER: edusphere_user
+      POSTGRES_PASSWORD: edusphere_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - edusphere_pg:/var/lib/postgresql/data
+
+  edusphere-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/edusphere
+      SPRING_DATASOURCE_USERNAME: edusphere_user
+      SPRING_DATASOURCE_PASSWORD: edusphere_password
+      JWT_SECRET: change_this_secret_to_a_long_production_value
+      APP_BOOTSTRAP_ADMIN_EMAIL: admin@edusphere.local
+      APP_BOOTSTRAP_ADMIN_PASSWORD: Admin@12345
+    depends_on:
+      - postgres
+
+  api-gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - edusphere-api
+
+volumes:
+  edusphere_pg:
