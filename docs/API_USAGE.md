@@ -1,6 +1,8 @@
 # EduSphere Backend API Usage (Frontend Quick Guide)
 
 For full project documentation (architecture, end-to-end flow, frontend structure guidance, deployment, and operational notes), see `docs/PROJECT_DOCUMENTATION.md`.
+For complete Postman test sequencing (all endpoints, role tokens, expected status checks), see `docs/ENDPOINT_TESTING.md`.
+For complete Swagger UI test sequencing (all endpoints, role/token switching flow), see `docs/SWAGGER_TESTING.md`.
 
 Base URL: `http://localhost:8080/api/v1`
 Gateway URL (Docker Compose): `http://localhost:8081/api/v1`
